@@ -1,18 +1,20 @@
-import jwt from 'jsonwebtoken';
+import { obtenerUsuarioPorToken } from "./auth.modelo.mjs";
 
-const FRASE_SECRETA = process.env.FRASE_SECRETA_JWT;
-
-export function verificarToken (req, res, next){
+export async function verificarToken (req, res, next){
     const {token} = req.cookies;
     if (!token) return res.redirect('/admin/index.html');
 
-    jwt.verify(token, FRASE_SECRETA, (error, datos) => {
-        if (error) {
-            console.error('Token inválido o expirado', error.message);
-            return res.redirect('/admin');
+    try{
+        const { data, error } = await obtenerUsuarioPorToken(token);
+        if (error || !data?.user) {
+            console.error('Token inválido o expirado:', error?.message);
+            return res.redirect('/admin/index.html');
         }
 
-        req.usuario = datos;
+        req.usuario = data.user; //Se guarda info del usuario
         next();
-    })
+    }catch (error){
+        console.error('Error verificando token:', error.message);
+        return res.redirect('/admin/index.html');
+    }
 }

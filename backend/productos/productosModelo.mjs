@@ -1,42 +1,52 @@
-import pool from "../db/conexion.mjs"
+import { supabaseAdmin } from "../db/supabaseAdminClient.mjs";
 
 export async function obtenerTodosLosProductos() {
-    const consulta = 'SELECT * FROM productos';
-    const resultado = await pool.query(consulta);
-    return resultado.rows;
+    const {data, error } = await supabaseAdmin
+        .from('productos')
+        .select('*')
+        .order('id', {ascending : true});
+    if(error) throw error;
+    return data;
 }
 
 export async function obtenerProductoPorId(id){
-    const consulta = 'SELECT * FROM productos WHERE id = $1';
-    const resultado = await pool.query(consulta, [id]);
-    return resultado.rows[0];
+    const {data, error } = await supabaseAdmin
+        .from('productos')
+        .select('*')
+        .eq('id', id)
+        .maybeSingle();
+    if(error) throw error;
+    return data;
 }
 
 export async function crearProducto(producto){
-    const query = `
-        INSERT INTO productos (nombre, categoria, precio, imagen)
-        VALUES ($1, $2, $3, $4)
-        RETURNING * 
-    `;
-    const values = [producto.nombre, producto.categoria, producto.precio, producto.imagen]
-    const resultado = await pool.query(query, values);
-    return resultado.rows[0];
+    const {data, error } = await supabaseAdmin
+        .from('productos')
+        .insert([producto])
+        .select()
+        .single();
+    if(error) throw error;
+    return data;
 }
 
 export async function actualizarProducto(id, producto) {
-    const query = `
-        UPDATE productos
-        SET nombre = $1, categoria = $2, precio = $3, imagen = $4
-        WHERE id = $5
-        RETURNING *;
-    `;
-    const values = [producto.nombre, producto.categoria, producto.precio, producto.imagen, id];
-    const result = await pool.query(query, values);
-    return result.rows[0];
+    const {data, error} = await supabaseAdmin
+    .from('productos')
+    .update(producto)
+    .eq('id', id)
+    .select()
+    .single();
+    if(error) throw error;
+    return data;    
 }
 
 export async function eliminarProducto(id) {
-    const query = `DELETE FROM productos WHERE id = $1 RETURNING *;`;
-    const result = await pool.query(query, [id]);
-    return result.rows[0]; // devuelve el eliminado, o null
+    const {data, error} = await supabaseAdmin
+    .from('productos')
+    .delete()
+    .eq('id', id)
+    .select()
+    .single();
+    if(error) throw error;
+    return data; 
 }

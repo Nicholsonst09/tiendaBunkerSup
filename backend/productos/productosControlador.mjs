@@ -1,4 +1,19 @@
 import * as modelo from "./productosModelo.mjs";
+import { supabaseAdmin } from "../db/supabaseAdminClient.mjs";
+
+const IMAGES_BUCKET = 'productos';
+
+async function subirImagenABucket(bucket, filename, contentType){
+    const path = `productos/${Date.now()}_${filename}`;
+    const { data: uploadData, error: uploadError } = await supabaseAdmin
+        .storage
+        .from(IMAGES_BUCKET)
+        .upload(path, buffer, { contentType, upsert: false });
+
+    if (uploadError) throw uploadError;
+
+    return { publicUrl: urlData?.publicUrl, path };
+}
 
 export async function obtenerTodosLosProductos(req, res) {
     try{
@@ -19,7 +34,7 @@ export async function obtenerProductoPorId(req, res){
         }
         res.status(200).json(producto);
     }catch(error){
-        console.error('Error al obtene producto:',error.message);
+        console.error('Error al obtener producto:',error.message);
         res.status(500).json({error: 'Error al obtener el producto'});
     }
 }

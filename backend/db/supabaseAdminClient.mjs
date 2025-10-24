@@ -3,8 +3,6 @@ import dotenv from 'dotenv'
 
 dotenv.config()
 
-// Estas variables deben ser configuradas en el entorno de Vercel de tu API.
-// NUNCA las expongas en el frontend.
 const supabaseUrl = process.env.SUPABASE_URL ;
 const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY ;
 

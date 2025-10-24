@@ -4,29 +4,39 @@ const form = document.getElementById('formProducto');
 
 form.addEventListener("submit", async (e) => {
     e.preventDefault();
+
     const id = document.getElementById('productoId').value;
-    const producto = {
-        nombre: document.getElementById('nombre').value,
-        categoria: document.getElementById('categoria').value,
-        precio: parseFloat(document.getElementById('precio').value),
-        imagen: document.getElementById('imagen').value
-    };
+    const nombre = document.getElementById('nombre').value;
+    const categoria = document.getElementById('categoria').value;
+    const precio = parseFloat(document.getElementById('precio').value);
+    const imagenFileInput = document.getElementById('imagenFile');
+    const file = imagenFileInput.files[0];
+
+    if (!file && !id) { 
+        alert('Se requiere imagen para crear el producto');
+        return;
+    } 
+
+    const fd = new FormData();
+    fd.append('nombre', nombre);
+    fd.append('categoria', categoria);
+    fd.append('precio', precio);
+    if (file) fd.append('imagenFile', file);
 
     if (id) {
         await fetch (`${urlBase}/${id}`, {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(producto)
-        })
+            body: fd
+        });
     }else {
         await fetch(urlBase, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(producto)
+            body: fd
         });
     }
 
-    form.reset();    
+    form.reset();
+    document.getElementById('productoId').value = ''; 
     cargarProductos();
 })
 
@@ -38,8 +48,8 @@ function cancelarEdicionDeProductos(){
 async function cargarProductos(){
     const res = await fetch(urlBase);
     const productos = await res.json();
-
     tabla.innerHTML = "";
+    
     productos.forEach(p => {
         const fila = document.createElement("tr");
         fila.innerHTML = `
